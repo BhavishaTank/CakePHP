@@ -1,0 +1,105 @@
+<main id="main" class="main">
+    <!-- , 'options' => ['' => 'Select...'] + $subjects->toArray() -->
+    <div class="pagetitle">
+        <h1>Add New Question</h1>
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="column-responsive column-80">
+                    <div class="questions form content">
+                        <?php $myTemplates = [
+                            'inputContainer' => '<div class="form-group mt-2 mb-2">{{content}}</div>',
+                            'radioContainer' => '<div class="form-radio my-2">{{content}}</div>'
+                        ];
+                        $this->Form->setTemplates($myTemplates); ?>
+
+
+                        <?= $this->Form->create($question) ?>
+
+                        <?= $this->Form->hidden('subject_id', ['value' => $subject->id]) ?>
+                        <?= $this->Form->hidden('topic_id', ['value' => $topicId]) ?>
+
+                        <?= $this->Form->control('description', ['type' => 'textarea', 'class' => 'form-control', 'id' => 'editor']) ?>
+
+                        <?= $this->Form->control('marks', ['class' => 'form-control']) ?>
+
+                        <br>
+                        <h1>Add Answers</h1>
+                        <div class="card">
+                            <div class="card-header">
+                                <button onclick="add_choice()" type="button" class="btn btn-sm btn-primary px-5 float-end bg-[#0d6efd]"><i class="bi bi-plus-lg"></i> Add Choices</button>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="ans-list" id="sortAns">
+                                    <?php if (isset($_POST['answers[]'])) : ?>
+                                        <?php
+                                        //check for multiple choice answer
+                                        $num = 1;
+                                        foreach ($_POST as $key => $value) :
+                                            if (strstr($key, 'answers[]')) :
+                                        ?>
+                                                <div class="d-flex mt-2 mr-[50%]">
+                                                    <?= $this->Form->label("$num") ?>
+                                                    <?= $this->Form->text("answers[]", ['class' => 'form-control ms-2', 'placeholder' => "Enter Answer", 'value' => "$value"]) ?>
+                                                    <?= $this->Form->radio('correct', ['options' => ["$num"]], ['class' => 'ms-2 mt-[10px]']) ?>
+                                                </div>
+
+                                        <?php
+                                                $num++;
+                                            endif;
+                                        endforeach;
+                                        ?>
+                                    <?php else : ?>
+
+                                        <div class="d-flex mt-2 mr-[50%]">
+                                            <?= $this->Form->label('1') ?>
+                                            <?= $this->Form->text('answers[]', ['class' => 'form-control ms-2', 'placeholder' => "Enter Answer", 'value' => '']) ?>
+                                            <input type="radio" name="correct" value="1" id="is-correct-options" class="ms-2 mt-[10px]">
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end mt-4">
+                            <?= $this->Form->button('Save', ['class' => 'btn px-5 btn-success me-3 fw-semibold bg-[#198754]']) ?>
+                        </div>
+
+                        <?= $this->Form->end() ?>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- </div>
+        </div> -->
+
+    </div><!-- End Page Title -->
+
+</main><!-- End #main -->
+
+<script>
+    ClassicEditor
+        .create(document.querySelector('#editor'), {
+            width: '100%'
+        })
+        .catch(error => {
+            console.error(error);
+        });
+
+    function add_choice() {
+        // alert("function call");
+        var choices = document.querySelector(".ans-list");
+        var maxChoices = 100;
+
+        if (choices.children.length < maxChoices) {
+            var letterIndex = choices.children.length;
+            newdata = `<div class="d-flex mt-2 mr-[50%]">
+                <label for="${letterIndex + 1}">${letterIndex + 1}</label>
+                <input type="text" name="answers[]" class="form-control ms-2" placeholder="Enter Answer" value="">
+                <input type="radio" name="correct" value="${letterIndex + 1}" id="is-correct-options" class="ms-2 mt-[10px]">
+                </div>`;
+            $(".ans-list").append(newdata);
+        }
+    }
+</script>
